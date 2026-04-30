@@ -1,0 +1,25 @@
+COMPLETE Logo Background Analysis:
+
+TRANSPARENT/DARK BG (look good on dark cards):
+- capcut-logo.png - Black bg, white logo - PERFECT
+- netflix-logo.png - Transparent bg, red N - GOOD on dark
+
+APP ICON STYLE (have their own bg, look fine):
+- claude-logo.png - Orange rounded rect app icon - OK
+- canva-logo.png - Gradient teal-purple app icon - OK (slight white corners from PNG)
+
+WHITE/LIGHT BG (PROBLEMATIC on dark cards):
+- chatgpt-logo.jpg - Gray checkerboard (fake transparency, JPG) - BAD
+- gemini-logo.png - White bg with "Gemini Advanced" text - BAD
+- grok-logo.png - White bg with black symbol - BAD
+- microsoft365-logo.jpg - White bg with M365 icon + "Microsoft" text - BAD
+- spotify-logo.jpg - Checkerboard/white bg (JPG) - BAD
+- applemusic-logo.png - White bg with colorful music note outline - BAD
+- duolingo-logo.png - White bg with green owl + "duolingo" text - BAD
+- freepik-logo.png - Need to check
+- envato-logo.png - Need to check
+
+APPROACH: Use Python PIL to:
+1. For logos with white/light backgrounds: create 400x400 dark bg (#0d1235) versions with logo centered
+2. For logos that are fine: just resize to consistent 400x400
+3. Re-upload all and update DB

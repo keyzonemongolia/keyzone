@@ -1,0 +1,268 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* KeyZone brand palette:
+   Left bracket: #2196F3 (blue) → #7B1FA2 (purple)
+   Right bracket: #E91E8C (pink) → #FF5722 (orange) → #FFC107 (yellow)
+   Primary accent: #7c3aed (violet/purple) — matches logo's purple tone
+*/
+
+:root {
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --sidebar-primary: #7c3aed;
+  --sidebar-primary-foreground: #ffffff;
+  --chart-1: #7c3aed;
+  --chart-2: #2196F3;
+  --chart-3: #E91E8C;
+  --chart-4: #FF5722;
+  --chart-5: #FFC107;
+  --radius: 0.65rem;
+  --background: #0a0e27;
+  --foreground: #e0e0e0;
+  --card: #1a1f3a;
+  --card-foreground: #e0e0e0;
+  --popover: #1a1f3a;
+  --popover-foreground: #e0e0e0;
+  --secondary: #1e2749;
+  --secondary-foreground: #a0a0a0;
+  --muted: #2a3050;
+  --muted-foreground: #808080;
+  --accent: #7c3aed;
+  --accent-foreground: #ffffff;
+  --destructive: #ff3333;
+  --destructive-foreground: #ffffff;
+  --border: #7c3aed;
+  --input: #1a1f3a;
+  --ring: #7c3aed;
+  --sidebar: #1a1f3a;
+  --sidebar-foreground: #e0e0e0;
+  --sidebar-accent: #7c3aed;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #7c3aed;
+  --sidebar-ring: #7c3aed;
+}
+
+.dark {
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --sidebar-primary: #7c3aed;
+  --sidebar-primary-foreground: #ffffff;
+  --background: #0a0e27;
+  --foreground: #e0e0e0;
+  --card: #1a1f3a;
+  --card-foreground: #e0e0e0;
+  --popover: #1a1f3a;
+  --popover-foreground: #e0e0e0;
+  --secondary: #1e2749;
+  --secondary-foreground: #a0a0a0;
+  --muted: #2a3050;
+  --muted-foreground: #808080;
+  --accent: #7c3aed;
+  --accent-foreground: #ffffff;
+  --destructive: #ff3333;
+  --destructive-foreground: #ffffff;
+  --border: #7c3aed;
+  --input: #1a1f3a;
+  --ring: #7c3aed;
+  --chart-1: #7c3aed;
+  --chart-2: #2196F3;
+  --chart-3: #E91E8C;
+  --chart-4: #FF5722;
+  --chart-5: #FFC107;
+  --sidebar: #1a1f3a;
+  --sidebar-foreground: #e0e0e0;
+  --sidebar-accent: #7c3aed;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #7c3aed;
+  --sidebar-ring: #7c3aed;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  [type="reset"]:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    @apply cursor-pointer;
+  }
+}
+
+@layer components {
+  /**
+   * Custom container utility that centers content and adds responsive padding.
+   */
+  .container {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .flex {
+    min-height: 0;
+    min-width: 0;
+  }
+
+  /* KeyZone brand dashed border */
+  .neon-border {
+    border: 2px dashed #7c3aed;
+    border-radius: 0.5rem;
+  }
+
+  /* KeyZone brand card */
+  .neon-card {
+    background: #1a1f3a;
+    border: 2px dashed #7c3aed;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .neon-card:hover {
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
+    transform: translateY(-2px);
+  }
+
+  /* KeyZone brand button */
+  .neon-button {
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .neon-button:hover {
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+    transform: scale(1.02);
+  }
+
+  .neon-button:active {
+    transform: scale(0.98);
+  }
+
+  /* KeyZone brand badge */
+  .neon-badge {
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: inline-block;
+  }
+
+  /* KeyZone brand section title */
+  .neon-title {
+    color: #ffffff;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .neon-title .accent {
+    color: #a855f7;
+  }
+
+  @media (min-width: 640px) {
+    .container {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container {
+      padding-left: 2rem;
+      padding-right: 2rem;
+      max-width: 1280px;
+    }
+  }
+}
+
+/* ===== Holographic Hero Animations ===== */
+@keyframes holo-1 {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(60px, -40px) scale(1.15); }
+  66%  { transform: translate(-40px, 30px) scale(0.9); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes holo-2 {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(-80px, 50px) scale(1.2); }
+  66%  { transform: translate(50px, -30px) scale(0.85); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes holo-3 {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(40px, 60px) scale(1.1); }
+  66%  { transform: translate(-60px, -20px) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+.animate-holo-1 {
+  animation: holo-1 12s ease-in-out infinite;
+}
+.animate-holo-2 {
+  animation: holo-2 15s ease-in-out infinite;
+}
+.animate-holo-3 {
+  animation: holo-3 18s ease-in-out infinite;
+}

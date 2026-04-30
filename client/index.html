@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="mn">
+
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>KeyZone - Дижитал Бүтээгдэхүүний Дэлгүүр</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  </head>
+
+  <body>
+    <!-- In-App Browser Detection: runs before React loads -->
+    <script>
+      (function() {
+        var ua = navigator.userAgent || '';
+        var currentUrl = window.location.href;
+
+        // Detect in-app browsers
+        var isFacebook = /FBAN|FBAV|FB_IAB|FB4A|FBIOS|MessengerForiOS|MessengerForAndroid/i.test(ua);
+        var isInstagram = /Instagram/i.test(ua);
+        var isTikTok = /musical_ly|TikTok/i.test(ua);
+        var isLine = /Line\/|NAVER/i.test(ua);
+        var isWeChat = /MicroMessenger/i.test(ua);
+        var isKakao = /KAKAOTALK/i.test(ua);
+        var isSnapchat = /Snapchat/i.test(ua);
+        var isTwitter = /Twitter/i.test(ua);
+        var isLinkedIn = /LinkedInApp/i.test(ua);
+
+        var isInAppBrowser = isFacebook || isInstagram || isTikTok || isLine || isWeChat || isKakao || isSnapchat || isTwitter || isLinkedIn;
+
+        if (!isInAppBrowser) return;
+
+        var isIOS = /iPhone|iPad|iPod/i.test(ua);
+        var isAndroid = /Android/i.test(ua);
+
+        // Try to open in external browser
+        function openInBrowser() {
+          if (isIOS) {
+            // Safari on iOS
+            window.location.href = 'x-safari-' + currentUrl;
+            // Fallback after 500ms
+            setTimeout(function() {
+              window.location.href = currentUrl.replace('https://', 'googlechrome://') ;
+            }, 500);
+          } else if (isAndroid) {
+            // Chrome intent on Android
+            var intentUrl = 'intent://' + currentUrl.replace(/^https?:\/\//, '') +
+              '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+              encodeURIComponent(currentUrl) + ';end';
+            window.location.href = intentUrl;
+          }
+        }
+
+        // Show overlay immediately
+        document.addEventListener('DOMContentLoaded', function() {
+          var overlay = document.createElement('div');
+          overlay.id = 'inapp-overlay';
+          overlay.style.cssText = [
+            'position:fixed', 'top:0', 'left:0', 'right:0', 'bottom:0',
+            'background:#0a0a1a', 'z-index:99999',
+            'display:flex', 'flex-direction:column',
+            'align-items:center', 'justify-content:center',
+            'padding:24px', 'font-family:Inter,sans-serif'
+          ].join(';');
+
+          var browserName = isIOS ? 'Safari' : 'Chrome';
+          var browserIcon = isIOS
+            ? '<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" stroke="#0070C9" stroke-width="2.5"/><path d="M24 8l4 12H20L24 8z" fill="#0070C9"/><path d="M24 40l-4-12h8L24 40z" fill="#0070C9" opacity=".5"/><path d="M8 24l12-4v8L8 24z" fill="#0070C9" opacity=".5"/><path d="M40 24L28 28v-8l12 4z" fill="#0070C9"/></svg>'
+            : '<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" stroke="#4285F4" stroke-width="2.5"/><circle cx="24" cy="24" r="10" fill="#4285F4"/><path d="M24 14h16a22 22 0 010 20" stroke="#EA4335" stroke-width="4" fill="none"/><path d="M40 34a22 22 0 01-32 0" stroke="#FBBC05" stroke-width="4" fill="none"/><path d="M8 34a22 22 0 010-20" stroke="#34A853" stroke-width="4" fill="none"/></svg>';
+
+          overlay.innerHTML = [
+            '<div style="text-align:center;max-width:340px">',
+            '  <div style="margin-bottom:20px">' + browserIcon + '</div>',
+            '  <h2 style="color:#fff;font-size:20px;font-weight:700;margin:0 0 12px">',
+            '    ' + browserName + ' browser-т нээнэ үү',
+            '  </h2>',
+            '  <p style="color:#a0a0c0;font-size:14px;line-height:1.6;margin:0 0 28px">',
+            '    Энэ апп-ийн дотоод browser нь зарим функцийг дэмждэггүй.<br>',
+            '    Зөв ажиллуулахын тулд ' + browserName + '-д нээнэ үү.',
+            '  </p>',
+            '  <button id="inapp-open-btn" style="',
+            '    background:linear-gradient(135deg,#7c3aed,#a855f7);',
+            '    color:#fff;border:none;border-radius:12px;',
+            '    padding:14px 32px;font-size:16px;font-weight:600;',
+            '    cursor:pointer;width:100%;margin-bottom:12px">',
+            '    ' + browserName + '-д нээх',
+            '  </button>',
+            '  <p style="color:#666;font-size:12px;margin:0">',
+            '    Эсвэл дээрх хаягийг хуулж ' + browserName + '-д буулгана уу',
+            '  </p>',
+            '  <div style="',
+            '    background:#1a1a2e;border-radius:8px;padding:10px 14px;',
+            '    margin-top:12px;display:flex;align-items:center;gap:8px">',
+            '    <span style="color:#a0a0c0;font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + currentUrl + '</span>',
+            '    <button id="inapp-copy-btn" style="',
+            '      background:#7c3aed;color:#fff;border:none;border-radius:6px;',
+            '      padding:6px 12px;font-size:12px;cursor:pointer;white-space:nowrap">',
+            '      Хуулах',
+            '    </button>',
+            '  </div>',
+            '</div>'
+          ].join('');
+
+          document.body.appendChild(overlay);
+
+          document.getElementById('inapp-open-btn').addEventListener('click', openInBrowser);
+          document.getElementById('inapp-copy-btn').addEventListener('click', function() {
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(currentUrl).then(function() {
+                document.getElementById('inapp-copy-btn').textContent = 'Хуулагдлаа!';
+                setTimeout(function() {
+                  document.getElementById('inapp-copy-btn').textContent = 'Хуулах';
+                }, 2000);
+              });
+            } else {
+              var ta = document.createElement('textarea');
+              ta.value = currentUrl;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+              document.getElementById('inapp-copy-btn').textContent = 'Хуулагдлаа!';
+              setTimeout(function() {
+                document.getElementById('inapp-copy-btn').textContent = 'Хуулах';
+              }, 2000);
+            }
+          });
+
+          // Auto-try to open in browser
+          openInBrowser();
+        });
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script
+      defer
+      src="%VITE_ANALYTICS_ENDPOINT%/umami"
+      data-website-id="%VITE_ANALYTICS_WEBSITE_ID%"></script>
+
+    <!-- Facebook Messenger Customer Chat Plugin -->
+    <div id="fb-root"></div>
+    <script>
+      window.fbAsyncInit = function() {
+        FB.init({
+          xfbml: true,
+          version: 'v18.0'
+        });
+      };
+      (function(d, s, id) {
+        var js, fjs = d.getElementsByTagName(s)[0];
+        if (d.getElementById(id)) return;
+        js = d.createElement(s); js.id = id;
+        js.src = 'https://connect.facebook.net/mn_MN/sdk/xfbml.customerchat.js';
+        fjs.parentNode.insertBefore(js, fjs);
+      }(document, 'script', 'facebook-jssdk'));
+    </script>
+    <div class="fb-customerchat"
+      attribution="biz_inbox"
+      page_id="61573361608188"
+      theme_color="#7c3aed"
+      logged_in_greeting="Сайн байна уу! KeyZone-д тавтай морил. Танд хэрхэн туслах вэ?"
+      logged_out_greeting="Сайн байна уу! KeyZone-д тавтай морил. Танд хэрхэн туслах вэ?">
+    </div>
+  </body>
+
+</html>

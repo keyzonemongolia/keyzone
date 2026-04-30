@@ -1,0 +1,5 @@
+Logo Background Analysis:
+1. chatgpt-logo.jpg - JPG with fake transparency checkerboard (gray/dark gray) - NEEDS FIX (white logo on dark bg would work)
+2. claude-logo.png - App icon style with rounded corners, orange bg - OK as app icon
+3. canva-logo.png - App icon with gradient bg, white corners visible - Has white corners to trim
+4. Need to check: capcut, gemini, grok, netflix, spotify, microsoft365, applemusic, duolingo, freepik, envato, figma, adobe
