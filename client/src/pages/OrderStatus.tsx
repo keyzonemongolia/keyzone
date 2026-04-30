@@ -199,7 +199,7 @@ export default function OrderStatus() {
             <div className="flex justify-center mb-4">
               <div className="bg-white rounded-xl p-2 inline-block">
                 <img
-                  src="/manus-storage/chatgpt-activation-qr_365c56e6.jpg"
+                  src="/uploads/qr-payment.jpg"
                   alt="Төлбөрийн QR код"
                   className="w-40 h-40 object-contain"
                 />
