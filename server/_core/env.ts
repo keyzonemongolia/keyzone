@@ -11,4 +11,12 @@ export const ENV = {
   s3Region: process.env.S3_REGION ?? "us-east-1",
   // Optional: Webhook URL for owner notifications (e.g. Slack/Discord/Telegram)
   notifyWebhookUrl: process.env.NOTIFY_WEBHOOK_URL ?? "",
+  // Optional: Google OAuth (enter keys to enable Google login)
+  googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+  // Optional: Facebook OAuth (enter keys to enable Facebook login)
+  facebookAppId: process.env.FACEBOOK_APP_ID ?? "",
+  facebookAppSecret: process.env.FACEBOOK_APP_SECRET ?? "",
+  // Base URL for OAuth callbacks (e.g. https://yourdomain.com)
+  baseUrl: process.env.BASE_URL ?? "http://localhost:3000",
 };
