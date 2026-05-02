@@ -2,6 +2,8 @@ export const ENV = {
   cookieSecret: process.env.JWT_SECRET ?? "change-me-in-production",
   databaseUrl: process.env.DATABASE_URL ?? "",
   ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
+  // Admin email: first user to register with this email gets admin role
+  adminEmail: process.env.ADMIN_EMAIL ?? "",
   isProduction: process.env.NODE_ENV === "production",
   // Optional: OpenAI-compatible API for AI chat feature
   openaiApiUrl: process.env.OPENAI_API_URL ?? "",

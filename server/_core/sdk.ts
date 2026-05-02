@@ -1,5 +1,5 @@
-import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
-import { ForbiddenError } from "@shared/_core/errors";
+import { COOKIE_NAME, SESSION_MAX_AGE_MS } from "@shared/const";
+import { UnauthorizedError } from "@shared/_core/errors";
 import { parse as parseCookieHeader } from "cookie";
 import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
@@ -9,6 +9,8 @@ import { ENV } from "./env";
 
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0;
+
+const JWT_ISSUER = "keyzone-store";
 
 export type SessionPayload = {
   openId: string;
@@ -43,17 +45,19 @@ class AuthService {
     payload: SessionPayload,
     options: { expiresInMs?: number } = {}
   ): Promise<string> {
-    const issuedAt = Date.now();
-    const expiresInMs = options.expiresInMs ?? ONE_YEAR_MS;
-    const expirationSeconds = Math.floor((issuedAt + expiresInMs) / 1000);
+    const expiresInMs = options.expiresInMs ?? SESSION_MAX_AGE_MS;
     const secretKey = this.getSessionSecret();
 
+    // RFC 7519: include standard claims (sub, iss, iat, exp, jti)
     return new SignJWT({
-      openId: payload.openId,
       name: payload.name,
     })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
-      .setExpirationTime(expirationSeconds)
+      .setSubject(payload.openId)
+      .setIssuer(JWT_ISSUER)
+      .setIssuedAt()
+      .setJti(crypto.randomUUID())
+      .setExpirationTime(Math.floor((Date.now() + expiresInMs) / 1000))
       .sign(secretKey);
   }
 
@@ -68,14 +72,17 @@ class AuthService {
       const secretKey = this.getSessionSecret();
       const { payload } = await jwtVerify(cookieValue, secretKey, {
         algorithms: ["HS256"],
+        issuer: JWT_ISSUER,
       });
-      const { openId, name } = payload as Record<string, unknown>;
 
-      if (!isNonEmptyString(openId) || !isNonEmptyString(name)) {
+      const openId = payload.sub;
+      const name = payload.name as string | undefined;
+
+      if (!isNonEmptyString(openId)) {
         return null;
       }
 
-      return { openId, name };
+      return { openId, name: name || "" };
     } catch {
       return null;
     }
@@ -87,13 +94,14 @@ class AuthService {
     const session = await this.verifySession(sessionCookie);
 
     if (!session) {
-      throw ForbiddenError("Invalid session cookie");
+      // RFC 7235: 401 Unauthorized for missing/invalid authentication
+      throw UnauthorizedError("Invalid session cookie");
     }
 
     const user = await db.getUserByOpenId(session.openId);
 
     if (!user) {
-      throw ForbiddenError("User not found");
+      throw UnauthorizedError("User not found");
     }
 
     await db.upsertUser({

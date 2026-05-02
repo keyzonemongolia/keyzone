@@ -1,4 +1,4 @@
-export { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+export { COOKIE_NAME } from "@shared/const";
 
 export const getLoginUrl = (returnPath?: string) => {
   if (returnPath && returnPath !== "/") {

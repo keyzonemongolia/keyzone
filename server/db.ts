@@ -138,16 +138,16 @@ export async function addToCart(userId: number, productId: number, quantity: num
   return db.insert(cartItems).values({ userId, productId, quantity });
 }
 
-export async function removeFromCart(cartItemId: number) {
+export async function removeFromCart(cartItemId: number, userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  return db.delete(cartItems).where(eq(cartItems.id, cartItemId));
+  return db.delete(cartItems).where(and(eq(cartItems.id, cartItemId), eq(cartItems.userId, userId)));
 }
 
-export async function updateCartItemQuantity(cartItemId: number, quantity: number) {
+export async function updateCartItemQuantity(cartItemId: number, quantity: number, userId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  return db.update(cartItems).set({ quantity }).where(eq(cartItems.id, cartItemId));
+  return db.update(cartItems).set({ quantity }).where(and(eq(cartItems.id, cartItemId), eq(cartItems.userId, userId)));
 }
 
 export async function clearCart(userId: number) {
@@ -178,6 +178,13 @@ export async function getOrderByReference(referenceCode: string) {
   const db = await getDb();
   if (!db) return undefined;
   const result = await db.select().from(orders).where(eq(orders.referenceCode, referenceCode)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getOrderById(orderId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
   return result.length > 0 ? result[0] : undefined;
 }
 

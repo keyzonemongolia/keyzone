@@ -28,7 +28,13 @@ export async function storagePut(
   _contentType = "application/octet-stream",
 ): Promise<{ key: string; url: string }> {
   const key = appendHashSuffix(relKey.replace(/^\/+/, ""));
-  const filePath = path.join(UPLOADS_DIR, key);
+  const filePath = path.resolve(UPLOADS_DIR, key);
+
+  // Prevent path traversal attacks
+  if (!filePath.startsWith(UPLOADS_DIR + path.sep) && filePath !== UPLOADS_DIR) {
+    throw new Error("Invalid storage key: path traversal detected");
+  }
+
   const dir = path.dirname(filePath);
   ensureUploadsDir();
   if (!fs.existsSync(dir)) {

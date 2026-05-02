@@ -48,7 +48,12 @@ export default function Login() {
     const params = new URLSearchParams(window.location.search);
     const err = params.get("error");
     if (err) {
-      setError(err === "google_failed" ? "Google нэвтрэлт амжилтгүй" : "Facebook нэвтрэлт амжилтгүй");
+      const errorMessages: Record<string, string> = {
+        google_failed: "Google нэвтрэлт амжилтгүй боллоо",
+        facebook_failed: "Facebook нэвтрэлт амжилтгүй боллоо",
+        facebook_no_email: "Facebook хаягт имэйл олдсонгүй. Имэйлтэй Facebook хаяг ашиглана уу.",
+      };
+      setError(errorMessages[err] || "Нэвтрэлт амжилтгүй боллоо");
     }
   }, []);
 

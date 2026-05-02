@@ -39,10 +39,12 @@ export function getSessionCookieOptions(
   //       ? hostname
   //       : undefined;
 
+  const secure = isSecureRequest(req);
   return {
     httpOnly: true,
     path: "/",
-    sameSite: "none",
-    secure: isSecureRequest(req),
+    // RFC 6265bis: SameSite=None requires Secure flag; use Lax for standard auth
+    sameSite: "lax" as const,
+    secure,
   };
 }
