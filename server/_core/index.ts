@@ -4,11 +4,13 @@ import cookieParser from "cookie-parser";
 import { createServer } from "http";
 import net from "net";
 import path from "path";
+import { fileURLToPath } from "url";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { runMigrations } from "../db";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -30,6 +32,21 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 }
 
 async function startServer() {
+  // ── Auto-migrate database on startup ────────────────────────────────
+  if (process.env.DATABASE_URL) {
+    try {
+      const __filename = fileURLToPath(import.meta.url);
+      const __dirname = path.dirname(__filename);
+      const migrationsFolder = path.resolve(__dirname, "../../drizzle");
+      await runMigrations(migrationsFolder);
+    } catch (error) {
+      console.error("[Startup] Database migration failed:", error);
+      console.error("[Startup] App will start but database may not work correctly.");
+    }
+  } else {
+    console.warn("[Startup] DATABASE_URL not set, skipping migrations.");
+  }
+
   const app = express();
   const server = createServer(app);
 

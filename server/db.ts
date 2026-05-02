@@ -1,5 +1,6 @@
 import { eq, desc, and, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { migrate } from "drizzle-orm/mysql2/migrator";
 import { InsertUser, users, products, cartItems, orders, testimonials, notifications, cdkOrders, cdkTokens, orderReviews } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -15,6 +16,17 @@ export async function getDb() {
     }
   }
   return _db;
+}
+
+export async function runMigrations(migrationsFolder: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot run migrations: database not available");
+    return;
+  }
+  console.log("[Database] Running migrations from:", migrationsFolder);
+  await migrate(db, { migrationsFolder });
+  console.log("[Database] Migrations completed successfully");
 }
 
 export async function upsertUser(user: InsertUser): Promise<void> {
