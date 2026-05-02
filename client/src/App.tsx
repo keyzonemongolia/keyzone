@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
@@ -15,13 +14,12 @@ import FAQ from "./pages/FAQ";
 import ActivationForm from "./pages/ActivationForm";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Contact from "./pages/Contact";
+import Login from "./pages/Login";
 import { useAuth } from "./_core/hooks/useAuth";
-import { getLoginUrl } from "./const";
 import { Loader2, LogIn, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 
-// After OAuth login, check if we need to redirect to a saved returnPath
 function ReturnPathRedirect() {
   const { user, loading } = useAuth();
   const [location, setLocation] = useLocation();
@@ -56,7 +54,7 @@ function ProtectedRoute({ component: Component, requiredRole }: { component: Rea
           </div>
           <h2 className="text-2xl font-bold text-white mb-2">Нэвтрэх шаардлагатай</h2>
           <p className="text-gray-400 mb-6 text-sm">Энэ хуудсыг үзэхийн тулд нэвтэрнэ үү</p>
-          <a href={getLoginUrl(window.location.pathname)}>
+          <a href="/login">
             <Button className="bg-violet-600 text-white hover:bg-violet-500 font-bold w-full">
               <LogIn className="w-4 h-4 mr-2" /> Нэвтрэх
             </Button>
@@ -90,6 +88,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/login"} component={Login} />
       <Route path={"/product/:slug"} component={ProductDetail} />
       <Route path={"/checkout/:slug"} component={Checkout} />
       <Route path={"/order/:reference"} component={OrderStatus} />

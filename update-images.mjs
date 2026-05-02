@@ -11,21 +11,21 @@ const products = mysqlTable("products", {
 });
 
 const imageMap = {
-  "chatgpt-plus": "/manus-storage/chatgpt-plus-logo_ebd50922.png",
-  "netflix-premium": "/manus-storage/netflix-logo_b4ee51d7.png",
-  "spotify-premium": "/manus-storage/spotify-logo_f5932480.png",
-  "adobe-creative-cloud": "/manus-storage/adobe-logo_878c02fd.png",
-  "figma-professional": "/manus-storage/figma-logo_343ebda4.png",
-  "claude-pro": "/manus-storage/claude-pro-logo_9d5988d9.png",
-  "youtube-premium": "/manus-storage/youtube-premium-logo_dd322894.png",
-  "canva-pro": "/manus-storage/canva-pro-logo_e0282eea.png",
-  "microsoft-365": "/manus-storage/microsoft365-logo_1bcadd70.png",
-  "notion-plus": "/manus-storage/notion-logo_338ef0e2.png",
-  "coursera-plus": "/manus-storage/coursera-logo_73efb5af.png",
-  "duolingo-plus": "/manus-storage/duolingo-logo_fe20a2f5.png",
-  "disney-plus": "/manus-storage/disneyplus-logo_5a3894f2.png",
-  "grammarly-premium": "/manus-storage/grammarly-logo_65aa1933.png",
-  "midjourney": "/manus-storage/midjourney-logo_4c09101e.png",
+  "chatgpt-plus": "/uploads/products/chatgpt-plus-logo.png",
+  "netflix-premium": "/uploads/products/netflix-logo.png",
+  "spotify-premium": "/uploads/products/spotify-logo.png",
+  "adobe-creative-cloud": "/uploads/products/adobe-logo.png",
+  "figma-professional": "/uploads/products/figma-logo.png",
+  "claude-pro": "/uploads/products/claude-pro-logo.png",
+  "youtube-premium": "/uploads/products/youtube-premium-logo.png",
+  "canva-pro": "/uploads/products/canva-pro-logo.png",
+  "microsoft-365": "/uploads/products/microsoft365-logo.png",
+  "notion-plus": "/uploads/products/notion-logo.png",
+  "coursera-plus": "/uploads/products/coursera-logo.png",
+  "duolingo-plus": "/uploads/products/duolingo-logo.png",
+  "disney-plus": "/uploads/products/disneyplus-logo.png",
+  "grammarly-premium": "/uploads/products/grammarly-logo.png",
+  "midjourney": "/uploads/products/midjourney-logo.png",
 };
 
 async function main() {

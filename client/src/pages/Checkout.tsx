@@ -341,7 +341,7 @@ export default function Checkout() {
                   <p className="text-gray-400 mb-4 text-sm">Банкны аппаар QR кодыг уншуулна уу</p>
                   <div className="inline-block bg-white p-3 rounded-xl mb-4">
                     <img
-                      src="/manus-storage/chatgpt-activation-qr_365c56e6.jpg"
+                      src="/uploads/qr-payment.jpg"
                       alt="Төлбөрийн QR код"
                       className="w-48 h-48 object-contain"
                     />

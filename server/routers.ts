@@ -3,12 +3,14 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
+import crypto from "crypto";
 import * as db from "./db";
 import { notifyOwner } from "./_core/notification";
 import { TRPCError } from "@trpc/server";
 
 function generateOrderReference(): string {
-  const num = Math.floor(100000 + Math.random() * 900000);
+  const bytes = crypto.randomBytes(4);
+  const num = (bytes.readUInt32BE(0) % 900000) + 100000;
   return `KZ-${num}`;
 }
 
@@ -70,14 +72,14 @@ export const appRouter = router({
       }),
     remove: protectedProcedure
       .input(z.object({ cartItemId: z.number() }))
-      .mutation(async ({ input }) => {
-        await db.removeFromCart(input.cartItemId);
+      .mutation(async ({ input, ctx }) => {
+        await db.removeFromCart(input.cartItemId, ctx.user.id);
         return { success: true };
       }),
     updateQuantity: protectedProcedure
-      .input(z.object({ cartItemId: z.number(), quantity: z.number() }))
-      .mutation(async ({ input }) => {
-        await db.updateCartItemQuantity(input.cartItemId, input.quantity);
+      .input(z.object({ cartItemId: z.number(), quantity: z.number().min(1) }))
+      .mutation(async ({ input, ctx }) => {
+        await db.updateCartItemQuantity(input.cartItemId, input.quantity, ctx.user.id);
         return { success: true };
       }),
     clear: protectedProcedure.mutation(async ({ ctx }) => {
@@ -134,9 +136,11 @@ export const appRouter = router({
     // User submits payment - changes status to payment_verifying
     submitPayment: protectedProcedure
       .input(z.object({ referenceCode: z.string() }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const order = await db.getOrderByReference(input.referenceCode);
         if (!order) throw new TRPCError({ code: "NOT_FOUND", message: "Order not found" });
+        if (order.userId !== ctx.user.id) throw new TRPCError({ code: "FORBIDDEN", message: "Энэ захиалга таных биш байна" });
+        if (order.status !== "pending") throw new TRPCError({ code: "BAD_REQUEST", message: "Төлбөр илгээх боломжгүй статустай захиалга" });
         await db.updateOrderStatus(order.id, "payment_verifying", { paidAt: new Date() });
 
         try {
@@ -158,9 +162,10 @@ export const appRouter = router({
         sessionJson: z.string(),
         accountEmail: z.string().email(),
       }))
-      .mutation(async ({ input }) => {
+      .mutation(async ({ input, ctx }) => {
         const order = await db.getOrderByReference(input.referenceCode);
         if (!order) throw new TRPCError({ code: "NOT_FOUND", message: "Order not found" });
+        if (order.userId !== ctx.user.id) throw new TRPCError({ code: "FORBIDDEN", message: "Энэ захиалга таных биш байна" });
         
         // Only allow form submission if payment is verified
         if (order.status !== "payment_verified" && order.status !== "form_pending" && order.status !== "need_correction") {
@@ -270,11 +275,14 @@ export const appRouter = router({
         return { success: true, activated: false };
       }),
 
-    getByReference: publicProcedure
+    getByReference: protectedProcedure
       .input(z.object({ referenceCode: z.string() }))
-      .query(async ({ input }) => {
+      .query(async ({ input, ctx }) => {
         const order = await db.getOrderByReference(input.referenceCode);
         if (!order) throw new TRPCError({ code: "NOT_FOUND", message: "Order not found" });
+        if (order.userId !== ctx.user.id && ctx.user.role !== "admin") {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Энэ захиалга таных биш байна" });
+        }
         const product = await db.getProductById(order.productId);
         return { ...order, product };
       }),
@@ -312,9 +320,7 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         const extras: Record<string, unknown> = { paymentVerifiedAt: new Date() };
         if (input.adminNotes) extras.adminNotes = input.adminNotes;
-        // Fetch order for notification
-        const allOrders = await db.getAllOrders();
-        const order = allOrders.find(o => o.id === input.orderId);
+        const order = await db.getOrderById(input.orderId);
         if (input.approved) {
           await db.updateOrderStatus(input.orderId, "payment_verified", extras);
           if (order) {
@@ -355,9 +361,7 @@ export const appRouter = router({
         const extras: Record<string, unknown> = {};
         if (input.adminNotes) extras.adminNotes = input.adminNotes;
         if (input.expiresAt) extras.expiresAt = new Date(input.expiresAt);
-        // Fetch order for notification
-        const allOrders = await db.getAllOrders();
-        const order = allOrders.find(o => o.id === input.orderId);
+        const order = await db.getOrderById(input.orderId);
 
         switch (input.action) {
           case "approve":
@@ -654,9 +658,7 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         const { submitToAutosub, translateAutosubError } = await import("./autosubai");
 
-        // Fetch the order
-        const allOrders = await db.getAllOrders();
-        const order = allOrders.find(o => o.id === input.orderId);
+        const order = await db.getOrderById(input.orderId);
         if (!order) throw new TRPCError({ code: "NOT_FOUND", message: "Захиалга олдсонгүй" });
 
         // Must have session JSON
@@ -835,10 +837,8 @@ export const appRouter = router({
         comment: z.string().max(500).optional(),
       }))
       .mutation(async ({ input, ctx }) => {
-        // Verify the order belongs to the user and is completed
-        const allOrders = await db.getAllOrders();
-        const order = allOrders.find(o => o.id === input.orderId && o.userId === ctx.user.id);
-        if (!order) throw new TRPCError({ code: "NOT_FOUND", message: "Захиалга олдсонгүй" });
+        const order = await db.getOrderById(input.orderId);
+        if (!order || order.userId !== ctx.user.id) throw new TRPCError({ code: "NOT_FOUND", message: "Захиалга олдсонгүй" });
         if (order.status !== "completed") throw new TRPCError({ code: "BAD_REQUEST", message: "Зөвхөн дууссан захиалгад үнэлгээ өгч болно" });
         // Check if already reviewed
         const existing = await db.getReviewByOrder(input.orderId);
